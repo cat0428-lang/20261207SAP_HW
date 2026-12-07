@@ -1,0 +1,2492 @@
+<!DOCTYPE html>
+<html lang="zh-tw">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SAP練習-補習班官方網站</title>
+    <link rel="stylesheet" href="css/bootstrap.min.css">
+    <link rel="stylesheet" href="css/all.min.css">
+    <link rel="stylesheet" href="css/myall.css">
+    <link rel="stylesheet" href="css/animate.min.css">
+
+    <style>
+        /* ==========================================================================
+           自訂品牌色彩變數與共用設計規範（適用於 s03 與 s04）
+           ========================================================================== */
+        :root {
+            --edu-navy-deep: #07111f;
+            --edu-navy-mid: #0f233d;
+            --edu-slate-dark: #162232;
+            --edu-surface-light: #f4f7fb;
+            --edu-surface-card: #ffffff;
+            --edu-text-primary: #101d2c;
+            --edu-text-secondary: #475569;
+            --edu-text-muted: #64748b;
+            --edu-border-subtle: rgba(15, 35, 61, 0.1);
+
+            /* 主題強調色 */
+            --edu-cyan: #06b6d4;
+            --edu-cyan-bright: #22d3ee;
+            --edu-teal: #0d9488;
+            --edu-amber: #f59e0b;
+            --edu-amber-bright: #fbbf24;
+            --edu-emerald: #10b981;
+            --edu-emerald-bright: #34d399;
+            --edu-coral: #e11d48;
+            --edu-coral-bright: #fb7185;
+
+            /* 圓角與陰影 */
+            --edu-radius-sm: 10px;
+            --edu-radius-md: 16px;
+            --edu-radius-lg: 22px;
+            --edu-shadow-soft: 0 12px 32px rgba(7, 17, 31, 0.08);
+            --edu-shadow-hover: 0 18px 40px rgba(7, 17, 31, 0.14);
+            --edu-transition: all 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        /* ==========================================================================
+           s03 Carousel 招生廣告 Banner 樣式
+           ========================================================================== */
+        .edu-hero-section {
+            position: relative;
+            background-color: var(--edu-navy-deep);
+            overflow: hidden;
+        }
+
+        .edu-carousel .edu-slide {
+            position: relative;
+            height: 88vh;
+            min-height: 540px;
+            max-height: 920px;
+            background-color: var(--edu-navy-deep);
+        }
+
+        /* 背景圖層與微縮放質感 */
+        .edu-slide-bg {
+            position: absolute;
+            inset: 0;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            transform: scale(1.03);
+            transition: transform 6s ease;
+            z-index: 1;
+        }
+
+        .carousel-item.active .edu-slide-bg {
+            transform: scale(1);
+        }
+
+        /* 由左至右、由深至淺漸層遮罩 */
+        .edu-slide-overlay {
+            position: absolute;
+            inset: 0;
+            z-index: 2;
+            background: linear-gradient(
+                90deg,
+                rgba(7, 17, 31, 0.92) 0%,
+                rgba(11, 28, 50, 0.78) 44%,
+                rgba(11, 28, 50, 0.36) 76%,
+                rgba(11, 28, 50, 0.18) 100%
+            );
+        }
+
+        /* 各幻燈片專屬色彩微調 */
+        .edu-slide--amber .edu-slide-overlay {
+            background: linear-gradient(
+                90deg,
+                rgba(22, 15, 7, 0.92) 0%,
+                rgba(38, 25, 11, 0.78) 45%,
+                rgba(38, 25, 11, 0.34) 78%,
+                rgba(38, 25, 11, 0.16) 100%
+            );
+        }
+
+        .edu-slide--emerald .edu-slide-overlay {
+            background: linear-gradient(
+                90deg,
+                rgba(6, 24, 21, 0.92) 0%,
+                rgba(10, 40, 35, 0.78) 45%,
+                rgba(10, 40, 35, 0.34) 78%,
+                rgba(10, 40, 35, 0.16) 100%
+            );
+        }
+
+        /* 確保內部容器高度填滿並垂直置中 */
+        .edu-carousel .carousel-item > .container {
+            z-index: 3;
+        }
+
+        .edu-caption-box {
+            padding: 1.5rem 0;
+            color: #ffffff;
+        }
+
+        /* 招生特色標籤 */
+        .edu-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.45rem 1rem;
+            margin-bottom: 1.15rem;
+            font-size: 0.9rem;
+            font-weight: 600;
+            letter-spacing: 0.04em;
+            color: var(--edu-cyan-bright);
+            background: rgba(6, 182, 212, 0.16);
+            border: 1px solid rgba(34, 211, 238, 0.38);
+            border-radius: 999px;
+            backdrop-filter: blur(6px);
+        }
+
+        .edu-badge--amber {
+            color: var(--edu-amber-bright);
+            background: rgba(245, 158, 11, 0.18);
+            border-color: rgba(251, 191, 36, 0.42);
+        }
+
+        .edu-badge--emerald {
+            color: var(--edu-emerald-bright);
+            background: rgba(16, 185, 129, 0.18);
+            border-color: rgba(52, 211, 153, 0.42);
+        }
+
+        /* 招生主標題與關鍵字強調 */
+        .edu-title {
+            font-size: clamp(2rem, 4.2vw, 3.35rem);
+            font-weight: 800;
+            line-height: 1.22;
+            letter-spacing: 0.01em;
+            margin-bottom: 1.15rem;
+            color: #ffffff;
+            text-shadow: 0 4px 20px rgba(0, 0, 0, 0.45);
+        }
+
+        .edu-highlight-cyan {
+            background: linear-gradient(120deg, var(--edu-cyan-bright), #67e8f9);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .edu-highlight-amber {
+            background: linear-gradient(120deg, var(--edu-amber-bright), #fde68a);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .edu-highlight-emerald {
+            background: linear-gradient(120deg, var(--edu-emerald-bright), #6ee7b7);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        /* 約 100 字招生文案 */
+        .edu-desc {
+            max-width: 600px;
+            font-size: clamp(1rem, 1.25vw, 1.125rem);
+            line-height: 1.8;
+            color: rgba(241, 245, 249, 0.92);
+            margin-bottom: 1.75rem;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+        }
+
+        /* CTA 按鈕群組 */
+        .edu-cta-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.9rem;
+            align-items: center;
+        }
+
+        .edu-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.82rem 1.65rem;
+            font-size: 1rem;
+            font-weight: 700;
+            text-decoration: none;
+            border-radius: var(--edu-radius-sm);
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: var(--edu-transition);
+        }
+
+        .edu-btn--primary {
+            color: var(--edu-navy-deep);
+            background: linear-gradient(135deg, var(--edu-cyan-bright), var(--edu-cyan));
+            box-shadow: 0 8px 22px rgba(6, 182, 212, 0.35);
+        }
+
+        .edu-btn--primary:hover {
+            color: var(--edu-navy-deep);
+            transform: translateY(-3px);
+            box-shadow: 0 12px 28px rgba(34, 211, 238, 0.5);
+        }
+
+        .edu-btn--amber {
+            color: #1c1206;
+            background: linear-gradient(135deg, var(--edu-amber-bright), var(--edu-amber));
+            box-shadow: 0 8px 22px rgba(245, 158, 11, 0.35);
+        }
+
+        .edu-btn--amber:hover {
+            color: #1c1206;
+            transform: translateY(-3px);
+            box-shadow: 0 12px 28px rgba(251, 191, 36, 0.5);
+        }
+
+        .edu-btn--emerald {
+            color: #052019;
+            background: linear-gradient(135deg, var(--edu-emerald-bright), var(--edu-emerald));
+            box-shadow: 0 8px 22px rgba(16, 185, 129, 0.35);
+        }
+
+        .edu-btn--emerald:hover {
+            color: #052019;
+            transform: translateY(-3px);
+            box-shadow: 0 12px 28px rgba(52, 211, 153, 0.5);
+        }
+
+        .edu-btn--ghost {
+            color: #ffffff;
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 255, 255, 0.32);
+            backdrop-filter: blur(6px);
+        }
+
+        .edu-btn--ghost:hover {
+            color: #ffffff;
+            background: rgba(255, 255, 255, 0.18);
+            border-color: rgba(255, 255, 255, 0.65);
+            transform: translateY(-3px);
+        }
+
+        /* Carousel 左右箭頭與指示器 */
+        .edu-carousel-control {
+            width: 56px;
+            opacity: 0.78;
+            transition: var(--edu-transition);
+            z-index: 4;
+        }
+
+        .edu-carousel-control:hover {
+            opacity: 1;
+        }
+
+        .edu-control-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            color: #ffffff;
+            background: rgba(7, 17, 31, 0.55);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(4px);
+            transition: var(--edu-transition);
+        }
+
+        .edu-carousel-control:hover .edu-control-icon {
+            background: var(--edu-cyan);
+            border-color: var(--edu-cyan-bright);
+            transform: scale(1.08);
+        }
+
+        .edu-carousel-indicators {
+            bottom: 20px;
+            gap: 8px;
+            z-index: 4;
+        }
+
+        .edu-carousel-indicators [data-bs-target] {
+            width: 28px;
+            height: 5px;
+            border-radius: 999px;
+            border: 0;
+            background-color: rgba(255, 255, 255, 0.45);
+            transition: var(--edu-transition);
+        }
+
+        .edu-carousel-indicators .active {
+            width: 44px;
+            background-color: var(--edu-cyan-bright);
+        }
+
+        /* ==========================================================================
+           s04 品牌歷程與教學成果展示區樣式
+           ========================================================================== */
+        .edu-story-section {
+            position: relative;
+            background: linear-gradient(180deg, #eef3f9 0%, var(--edu-surface-light) 100%);
+            border-top: 3px solid rgba(6, 182, 212, 0.25);
+            overflow: hidden;
+        }
+
+        /* 左側圖片容器 */
+        .edu-story-media-col {
+            position: relative;
+            min-height: 300px;
+        }
+
+        .edu-story-media {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            min-height: 300px;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            display: flex;
+            align-items: flex-end;
+            padding: 2rem;
+        }
+
+        .edu-story-media-scrim {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(
+                180deg,
+                rgba(7, 17, 31, 0.18) 0%,
+                rgba(7, 17, 31, 0.45) 55%,
+                rgba(7, 17, 31, 0.88) 100%
+            );
+            z-index: 1;
+        }
+
+        .edu-story-badge-float {
+            position: relative;
+            z-index: 2;
+            color: #ffffff;
+            max-width: 360px;
+        }
+
+        .edu-story-year {
+            display: inline-block;
+            padding: 0.3rem 0.85rem;
+            margin-bottom: 0.65rem;
+            font-size: 0.8rem;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            color: var(--edu-navy-deep);
+            background: linear-gradient(135deg, var(--edu-cyan-bright), var(--edu-amber-bright));
+            border-radius: 999px;
+        }
+
+        .edu-story-quote {
+            margin: 0;
+            font-size: 1rem;
+            line-height: 1.65;
+            color: rgba(255, 255, 255, 0.94);
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+        }
+
+        /* 右側品牌內容容器 */
+        .edu-story-content-col {
+            background-color: var(--edu-surface-light);
+        }
+
+        .edu-story-inner {
+            padding: clamp(2.25rem, 4.5vw, 4rem) clamp(1.25rem, 4vw, 3.5rem);
+        }
+
+        .edu-story-header {
+            margin-bottom: 2rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid var(--edu-border-subtle);
+        }
+
+        .edu-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            font-size: 0.82rem;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--edu-teal);
+            margin-bottom: 0.65rem;
+        }
+
+        .edu-story-heading {
+            font-size: clamp(1.75rem, 3vw, 2.5rem);
+            font-weight: 800;
+            line-height: 1.28;
+            color: var(--edu-text-primary);
+            margin-bottom: 0.75rem;
+        }
+
+        .edu-highlight-teal {
+            position: relative;
+            color: var(--edu-navy-mid);
+            background: linear-gradient(transparent 62%, rgba(6, 182, 212, 0.24) 62%);
+            padding: 0 0.2rem;
+        }
+
+        .edu-story-subtitle {
+            margin: 0;
+            font-size: 1.05rem;
+            line-height: 1.7;
+            color: var(--edu-text-secondary);
+        }
+
+        /* 四段品牌故事卡片排版 */
+        .edu-story-paragraphs {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 1.15rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .edu-story-item {
+            background: var(--edu-surface-card);
+            border: 1px solid var(--edu-border-subtle);
+            border-left: 4px solid var(--edu-teal);
+            border-radius: var(--edu-radius-md);
+            padding: 1.25rem 1.35rem;
+            box-shadow: var(--edu-shadow-soft);
+            transition: var(--edu-transition);
+        }
+
+        .edu-story-item:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--edu-shadow-hover);
+            border-left-color: var(--edu-cyan);
+        }
+
+        .edu-story-item-title {
+            display: flex;
+            align-items: center;
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--edu-navy-mid);
+            margin-bottom: 0.55rem;
+        }
+
+        .edu-story-item-title i {
+            color: var(--edu-teal);
+        }
+
+        .edu-story-item p {
+            margin: 0;
+            font-size: 0.95rem;
+            line-height: 1.75;
+            color: var(--edu-text-secondary);
+        }
+
+        /* 教學成果數據區 */
+        .edu-stats-wrapper {
+            background: rgba(255, 255, 255, 0.68);
+            border: 1px solid var(--edu-border-subtle);
+            border-radius: var(--edu-radius-lg);
+            padding: 1.5rem;
+            backdrop-filter: blur(6px);
+        }
+
+        .edu-stats-heading {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 1.25rem;
+            font-weight: 700;
+            color: var(--edu-navy-mid);
+        }
+
+        .edu-stats-heading i {
+            color: var(--edu-amber);
+        }
+
+        .edu-stats-note {
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--edu-text-muted);
+        }
+
+        .edu-stat-card {
+            height: 100%;
+            background: var(--edu-surface-card);
+            border: 1px solid var(--edu-border-subtle);
+            border-radius: var(--edu-radius-md);
+            padding: 1.25rem 1.15rem;
+            box-shadow: var(--edu-shadow-soft);
+            transition: var(--edu-transition);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .edu-stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--edu-shadow-hover);
+        }
+
+        .edu-stat-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.15rem;
+            margin-bottom: 0.85rem;
+        }
+
+        .edu-stat-label {
+            font-size: 0.92rem;
+            font-weight: 600;
+            color: var(--edu-text-secondary);
+            margin-bottom: 0.35rem;
+        }
+
+        .edu-stat-value-row {
+            display: flex;
+            align-items: baseline;
+            gap: 0.25rem;
+        }
+
+        .edu-stat-number {
+            font-size: clamp(1.85rem, 2.4vw, 2.35rem);
+            font-weight: 900;
+            line-height: 1.1;
+            letter-spacing: -0.02em;
+        }
+
+        .edu-stat-unit {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--edu-text-secondary);
+        }
+
+        /* 四組數據卡片主題色 */
+        .edu-stat-card--cyan .edu-stat-icon {
+            color: #0284c7;
+            background: rgba(6, 182, 212, 0.14);
+        }
+        .edu-stat-card--cyan .edu-stat-number {
+            color: #0369a1;
+        }
+
+        .edu-stat-card--amber .edu-stat-icon {
+            color: #d97706;
+            background: rgba(245, 158, 11, 0.16);
+        }
+        .edu-stat-card--amber .edu-stat-number {
+            color: #b45309;
+        }
+
+        .edu-stat-card--emerald .edu-stat-icon {
+            color: #059669;
+            background: rgba(16, 185, 129, 0.15);
+        }
+        .edu-stat-card--emerald .edu-stat-number {
+            color: #047857;
+        }
+
+        .edu-stat-card--coral .edu-stat-icon {
+            color: var(--edu-coral);
+            background: rgba(225, 29, 72, 0.13);
+        }
+        .edu-stat-card--coral .edu-stat-number {
+            color: #be123c;
+        }
+
+        /* ==========================================================================
+   s05 企業精神區塊樣式（延續 s03 / s04 自訂品牌變數）
+   ========================================================================== */
+    .edu-spirit-section {
+    position: relative;
+    padding: clamp(3.5rem, 6vw, 5.5rem) 0;
+    background:
+        radial-gradient(circle at 12% 15%, rgba(6, 182, 212, 0.08), transparent 42%),
+        radial-gradient(circle at 88% 85%, rgba(245, 158, 11, 0.08), transparent 42%),
+        var(--edu-surface-light);
+    border-top: 1px solid var(--edu-border-subtle);
+}
+
+.edu-spirit-header {
+    max-width: 680px;
+    margin: 0 auto clamp(2.25rem, 4vw, 3.25rem);
+}
+
+.edu-spirit-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.35rem 0.9rem;
+    margin-bottom: 0.75rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: var(--edu-teal);
+    background: rgba(13, 148, 136, 0.1);
+    border: 1px solid rgba(13, 148, 136, 0.22);
+    border-radius: 999px;
+}
+
+.edu-spirit-title {
+    font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+    font-weight: 800;
+    line-height: 1.25;
+    color: var(--edu-text-primary);
+    margin-bottom: 0.75rem;
+}
+
+.edu-spirit-highlight {
+    color: var(--edu-navy-mid);
+    background: linear-gradient(transparent 64%, rgba(245, 158, 11, 0.28) 64%);
+    padding: 0 0.25rem;
+}
+
+.edu-spirit-subtitle {
+    margin: 0;
+    font-size: 1rem;
+    line-height: 1.75;
+    color: var(--edu-text-secondary);
+}
+
+/* 精神卡片本體 */
+.edu-spirit-card {
+    position: relative;
+    height: 100%;
+    padding: 2.25rem 1.75rem 2rem;
+    background: var(--edu-surface-card);
+    border: 1px solid var(--edu-border-subtle);
+    border-radius: var(--edu-radius-lg);
+    box-shadow: var(--edu-shadow-soft);
+    text-align: center;
+    overflow: hidden;
+    transition: var(--edu-transition);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.edu-spirit-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: var(--spirit-accent, var(--edu-cyan));
+    transition: height 0.3s ease;
+}
+
+.edu-spirit-card:hover {
+    transform: translateY(-7px);
+    box-shadow: var(--edu-shadow-hover);
+}
+
+.edu-spirit-card:hover::before {
+    height: 6px;
+}
+
+/* 圖示徽章容器 */
+.edu-spirit-icon-wrap {
+    width: 84px;
+    height: 84px;
+    border-radius: 24px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.35rem;
+    margin-bottom: 1.25rem;
+    color: var(--spirit-icon-color, #0284c7);
+    background: var(--spirit-icon-bg, rgba(6, 182, 212, 0.12));
+    border: 1px solid var(--spirit-icon-border, rgba(6, 182, 212, 0.25));
+    transition: var(--edu-transition);
+}
+
+.edu-spirit-card:hover .edu-spirit-icon-wrap {
+    transform: scale(1.06) rotate(-2deg);
+}
+
+.edu-spirit-tag {
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    color: var(--spirit-accent, var(--edu-cyan));
+    margin-bottom: 0.45rem;
+}
+
+.edu-spirit-heading {
+    font-size: 1.35rem;
+    font-weight: 800;
+    color: var(--edu-navy-mid);
+    margin-bottom: 0.9rem;
+}
+
+.edu-spirit-desc {
+    margin: 0;
+    font-size: 0.96rem;
+    line-height: 1.8;
+    color: var(--edu-text-secondary);
+    text-align: left;
+}
+
+/* 三張卡片個別主題色設定 */
+.edu-spirit-card--cyan {
+    --spirit-accent: #0891b2;
+    --spirit-icon-color: #0284c7;
+    --spirit-icon-bg: rgba(6, 182, 212, 0.13);
+    --spirit-icon-border: rgba(6, 182, 212, 0.28);
+}
+
+.edu-spirit-card--amber {
+    --spirit-accent: #d97706;
+    --spirit-icon-color: #d97706;
+    --spirit-icon-bg: rgba(245, 158, 11, 0.14);
+    --spirit-icon-border: rgba(245, 158, 11, 0.3);
+}
+
+.edu-spirit-card--emerald {
+    --spirit-accent: #059669;
+    --spirit-icon-color: #059669;
+    --spirit-icon-bg: rgba(16, 185, 129, 0.13);
+    --spirit-icon-border: rgba(16, 185, 129, 0.28);
+}
+
+/* ==========================================================================
+   s06 經營理念區塊樣式（藍綠色系主題）
+   ========================================================================== */
+#s06.edu-philo-section {
+    --philo-bg-main: #eef8f7;
+    --philo-bg-card: #ffffff;
+    --philo-teal-dark: #064e4b;
+    --philo-teal-mid: #0f766e;
+    --philo-teal-accent: #0d9488;
+    --philo-cyan-light: #2dd4bf;
+    --philo-seafoam-soft: rgba(13, 148, 136, 0.12);
+    --philo-seafoam-border: rgba(15, 118, 110, 0.18);
+    --philo-text-main: #0f292a;
+    --philo-text-body: #3b5c5e;
+    --philo-shadow: 0 12px 30px rgba(6, 78, 75, 0.08);
+    --philo-shadow-lg: 0 18px 38px rgba(6, 78, 75, 0.14);
+
+    background: linear-gradient(135deg, #e6f5f3 0%, var(--philo-bg-main) 55%, #f4fbfa 100%);
+    border-top: 1px solid var(--philo-seafoam-border);
+    overflow: hidden;
+}
+
+/* 左側背景圖層 */
+#s06 .edu-philo-bg-col {
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    display: flex;
+    align-items: flex-end;
+    padding: 2.25rem;
+}
+
+#s06 .edu-philo-mobile-bg {
+    position: relative;
+    height: 240px;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    display: flex;
+    align-items: flex-end;
+    padding: 1.25rem;
+}
+
+#s06 .edu-philo-bg-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        180deg,
+        rgba(6, 78, 75, 0.15) 0%,
+        rgba(8, 63, 61, 0.45) 55%,
+        rgba(5, 42, 41, 0.88) 100%
+    );
+    z-index: 1;
+}
+
+#s06 .edu-philo-bg-badge {
+    position: relative;
+    z-index: 2;
+    color: #ffffff;
+    max-width: 340px;
+}
+
+#s06 .edu-philo-bg-tag {
+    display: inline-block;
+    padding: 0.3rem 0.8rem;
+    margin-bottom: 0.55rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: var(--philo-teal-dark);
+    background: linear-gradient(135deg, #99f6e4, var(--philo-cyan-light));
+    border-radius: 999px;
+}
+
+#s06 .edu-philo-bg-caption {
+    margin: 0;
+    font-size: 0.98rem;
+    line-height: 1.6;
+    color: #f0fdfa;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
+}
+
+/* 右側內容區 */
+#s06 .edu-philo-inner {
+    padding: clamp(2.5rem, 5vw, 4.5rem) clamp(0.5rem, 2.5vw, 2rem);
+}
+
+#s06 .edu-philo-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.35rem 0.9rem;
+    margin-bottom: 0.75rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--philo-teal-mid);
+    background: var(--philo-seafoam-soft);
+    border: 1px solid var(--philo-seafoam-border);
+    border-radius: 999px;
+}
+
+#s06 .edu-philo-title {
+    font-size: clamp(2rem, 3.6vw, 2.75rem);
+    font-weight: 900;
+    line-height: 1.2;
+    color: var(--philo-teal-dark);
+    margin-bottom: 1.25rem;
+    position: relative;
+    display: inline-block;
+}
+
+#s06 .edu-philo-title::after {
+    content: "";
+    display: block;
+    width: 64px;
+    height: 4px;
+    margin-top: 0.5rem;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--philo-teal-accent), var(--philo-cyan-light));
+}
+
+#s06 .edu-philo-lead {
+    font-size: 1rem;
+    line-height: 1.9;
+    color: var(--philo-text-body);
+    margin-bottom: 1.6rem;
+}
+
+/* 藍綠色主按鈕 */
+#s06 .edu-philo-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.75rem 1.6rem;
+    font-size: 0.98rem;
+    font-weight: 700;
+    color: #ffffff;
+    background: linear-gradient(135deg, var(--philo-teal-accent), var(--philo-teal-mid));
+    border: none;
+    border-radius: 10px;
+    box-shadow: 0 8px 20px rgba(13, 148, 136, 0.28);
+    cursor: pointer;
+    transition: all 0.28s ease;
+}
+
+#s06 .edu-philo-btn:hover {
+    background: linear-gradient(135deg, #14b8a6, var(--philo-teal-dark));
+    transform: translateY(-2px);
+    box-shadow: 0 12px 24px rgba(15, 118, 110, 0.36);
+}
+
+/* 下方雙欄小卡 */
+#s06 .edu-philo-subcard {
+    height: 100%;
+    padding: 1.25rem 1.35rem;
+    background: var(--philo-bg-card);
+    border: 1px solid var(--philo-seafoam-border);
+    border-top: 3px solid var(--philo-teal-accent);
+    border-radius: 14px;
+    box-shadow: var(--philo-shadow);
+    transition: all 0.28s ease;
+}
+
+#s06 .edu-philo-subcard:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--philo-shadow-lg);
+    border-top-color: #0891b2;
+}
+
+#s06 .edu-philo-subtitle {
+    display: flex;
+    align-items: center;
+    font-size: 1.08rem;
+    font-weight: 800;
+    color: var(--philo-teal-dark);
+    margin-bottom: 0.6rem;
+}
+
+#s06 .edu-philo-subtitle i {
+    color: var(--philo-teal-accent);
+}
+
+#s06 .edu-philo-subtext {
+    margin: 0;
+    font-size: 0.93rem;
+    line-height: 1.78;
+    color: var(--philo-text-body);
+}
+
+/* ==========================================================================
+   s07 團隊介紹區塊樣式
+   ========================================================================== */
+#s07.edu-team-section {
+    padding: clamp(3.5rem, 6vw, 5.5rem) 0;
+    background: linear-gradient(180deg, #f2f8f7 0%, #ffffff 100%);
+    border-top: 1px solid rgba(15, 118, 110, 0.14);
+}
+
+#s07 .edu-team-header {
+    max-width: 660px;
+    margin: 0 auto clamp(2.25rem, 4vw, 3rem);
+}
+
+#s07 .edu-team-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.35rem 0.9rem;
+    margin-bottom: 0.75rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: var(--edu-teal);
+    background: rgba(13, 148, 136, 0.1);
+    border: 1px solid rgba(13, 148, 136, 0.22);
+    border-radius: 999px;
+}
+
+#s07 .edu-team-title {
+    font-size: clamp(2rem, 3.6vw, 2.75rem);
+    font-weight: 900;
+    color: var(--edu-navy-mid);
+    margin-bottom: 0.75rem;
+}
+
+#s07 .edu-team-subtitle {
+    margin: 0;
+    font-size: 1rem;
+    line-height: 1.75;
+    color: var(--edu-text-secondary);
+}
+
+/* 成員卡片 */
+#s07 .edu-team-card {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    gap: 1.35rem;
+    padding: 1.5rem;
+    background: #ffffff;
+    border: 1px solid rgba(15, 35, 61, 0.09);
+    border-left: 4px solid var(--team-accent, var(--edu-cyan));
+    border-radius: 18px;
+    box-shadow: 0 10px 26px rgba(7, 17, 31, 0.06);
+    transition: all 0.3s ease;
+}
+
+#s07 .edu-team-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 16px 34px rgba(7, 17, 31, 0.12);
+}
+
+/* 成員頭像 */
+#s07 .edu-team-avatar-wrap {
+    flex-shrink: 0;
+}
+
+#s07 .edu-team-avatar {
+    width: 150px;
+    height: 180px;
+    border-radius: 16px;
+    background-size: cover;
+    background-position: center top;
+    background-repeat: no-repeat;
+    box-shadow: 0 8px 18px rgba(7, 17, 31, 0.12);
+    transition: transform 0.3s ease;
+}
+
+#s07 .edu-team-card:hover .edu-team-avatar {
+    transform: scale(1.03);
+}
+
+/* 成員資訊與條列式專業能力 */
+#s07 .edu-team-info {
+    flex: 1;
+    min-width: 0;
+}
+
+#s07 .edu-team-role {
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    color: var(--team-accent, var(--edu-cyan));
+    margin-bottom: 0.25rem;
+}
+
+#s07 .edu-team-name {
+    font-size: 1.35rem;
+    font-weight: 800;
+    color: var(--edu-navy-mid);
+    margin-bottom: 0.75rem;
+    padding-bottom: 0.45rem;
+    border-bottom: 1px solid rgba(15, 35, 61, 0.08);
+}
+
+#s07 .edu-team-list {
+    margin: 0;
+    padding-left: 1.15rem;
+    color: var(--edu-text-secondary);
+    font-size: 0.92rem;
+    line-height: 1.7;
+}
+
+#s07 .edu-team-list li + li {
+    margin-top: 0.35rem;
+}
+
+#s07 .edu-team-list li::marker {
+    color: var(--team-accent, var(--edu-cyan));
+    font-weight: 700;
+}
+
+/* 四位成員個別強調色 */
+#s07 .edu-team-card--cyan {
+    --team-accent: #0284c7;
+}
+
+#s07 .edu-team-card--amber {
+    --team-accent: #d97706;
+}
+
+#s07 .edu-team-card--emerald {
+    --team-accent: #059669;
+}
+
+#s07 .edu-team-card--teal {
+    --team-accent: #0d9488;
+}
+
+/* ==========================================================================
+   s08 課程方案介紹區塊樣式（延續 s03–s07 自訂品牌規範）
+   ========================================================================== */
+#s08.edu-plans-section {
+    background: linear-gradient(180deg, #ffffff 0%, #f1f7f7 100%);
+    border-top: 1px solid var(--edu-border-subtle);
+    overflow: hidden;
+}
+
+/* 右側跨版背景圖層 */
+#s08 .edu-plans-bg-col {
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    display: flex;
+    align-items: flex-end;
+    padding: 2.25rem;
+}
+
+#s08 .edu-plans-mobile-bg {
+    position: relative;
+    height: 240px;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    display: flex;
+    align-items: flex-end;
+    padding: 1.25rem;
+}
+
+#s08 .edu-plans-bg-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        180deg,
+        rgba(7, 17, 31, 0.16) 0%,
+        rgba(11, 28, 50, 0.48) 55%,
+        rgba(7, 17, 31, 0.88) 100%
+    );
+    z-index: 1;
+}
+
+#s08 .edu-plans-bg-card {
+    position: relative;
+    z-index: 2;
+    color: #ffffff;
+    max-width: 350px;
+}
+
+#s08 .edu-plans-bg-tag {
+    display: inline-block;
+    padding: 0.3rem 0.85rem;
+    margin-bottom: 0.6rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: var(--edu-navy-deep);
+    background: linear-gradient(135deg, var(--edu-cyan-bright), #99f6e4);
+    border-radius: 999px;
+}
+
+#s08 .edu-plans-bg-quote {
+    margin: 0;
+    font-size: 1rem;
+    line-height: 1.65;
+    color: #f8fafc;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+}
+
+/* 左側內容區 */
+#s08 .edu-plans-inner {
+    padding: clamp(2.5rem, 5vw, 4.5rem) clamp(0.5rem, 2.5vw, 2rem);
+}
+
+#s08 .edu-plans-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.35rem 0.9rem;
+    margin-bottom: 0.75rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: var(--edu-teal);
+    background: rgba(13, 148, 136, 0.1);
+    border: 1px solid rgba(13, 148, 136, 0.22);
+    border-radius: 999px;
+}
+
+#s08 .edu-plans-title {
+    font-size: clamp(2rem, 3.6vw, 2.75rem);
+    font-weight: 900;
+    color: var(--edu-navy-mid);
+    margin-bottom: 0.65rem;
+}
+
+#s08 .edu-plans-lead {
+    font-size: 1rem;
+    line-height: 1.75;
+    color: var(--edu-text-secondary);
+    margin-bottom: 1.75rem;
+    max-width: 620px;
+}
+
+/* 課程方案說明清單（dl / dt / dd） */
+#s08 .edu-plans-dl {
+    margin: 0;
+    background: #ffffff;
+    border: 1px solid var(--edu-border-subtle);
+    border-radius: 18px;
+    padding: 0.5rem 1.25rem;
+    box-shadow: 0 10px 28px rgba(7, 17, 31, 0.06);
+}
+
+#s08 .edu-plans-dt {
+    padding: 1.1rem 0.5rem;
+    font-size: 1rem;
+    font-weight: 800;
+    color: var(--edu-navy-mid);
+    border-bottom: 1px solid rgba(15, 35, 61, 0.08);
+    display: flex;
+    align-items: center;
+}
+
+#s08 .edu-plans-dt i {
+    color: var(--edu-teal);
+    flex-shrink: 0;
+}
+
+#s08 .edu-plans-dd {
+    margin: 0;
+    padding: 1.1rem 0.5rem;
+    font-size: 0.95rem;
+    line-height: 1.78;
+    color: var(--edu-text-secondary);
+    border-bottom: 1px solid rgba(15, 35, 61, 0.08);
+}
+
+#s08 .edu-plans-dd p {
+    margin-bottom: 0.45rem;
+}
+
+#s08 .edu-plans-dd p:last-child {
+    margin-bottom: 0;
+}
+
+/* 巢狀說明清單 */
+#s08 .edu-plans-nested-dl {
+    margin: 0;
+    background: #f4f9f9;
+    border-left: 3px solid var(--edu-cyan);
+    border-radius: 10px;
+    padding: 0.65rem 0.85rem;
+}
+
+#s08 .edu-plans-nested-dt {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: #0f766e;
+    margin-bottom: 0.25rem;
+}
+
+#s08 .edu-plans-nested-dd {
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.65;
+    color: var(--edu-text-secondary);
+}
+
+/* 最後一列移除底線 */
+#s08 .edu-plans-dl > dt:last-of-type,
+#s08 .edu-plans-dl > dd:last-of-type {
+    border-bottom: 0;
+}
+
+/* 操作按鈕列 */
+#s08 .edu-plans-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.85rem;
+    margin-top: 1.75rem;
+}
+
+#s08 .edu-plans-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.78rem 1.55rem;
+    font-size: 0.96rem;
+    font-weight: 700;
+    text-decoration: none;
+    border-radius: 10px;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: all 0.28s ease;
+}
+
+#s08 .edu-plans-btn--primary {
+    color: var(--edu-navy-deep);
+    background: linear-gradient(135deg, var(--edu-cyan-bright), var(--edu-cyan));
+    box-shadow: 0 8px 20px rgba(6, 182, 212, 0.28);
+}
+
+#s08 .edu-plans-btn--primary:hover {
+    color: var(--edu-navy-deep);
+    transform: translateY(-2px);
+    box-shadow: 0 12px 24px rgba(34, 211, 238, 0.42);
+}
+
+#s08 .edu-plans-btn--outline {
+    color: var(--edu-navy-mid);
+    background: #ffffff;
+    border-color: rgba(15, 35, 61, 0.2);
+}
+
+#s08 .edu-plans-btn--outline:hover {
+    color: var(--edu-teal);
+    border-color: var(--edu-teal);
+    background: rgba(13, 148, 136, 0.05);
+    transform: translateY(-2px);
+}
+
+
+        /* ==========================================================================
+           RWD 響應式調整（平板與手機版）
+           ========================================================================== */
+        @media (max-width: 991.98px) {
+            .edu-carousel .edu-slide {
+                height: 76vh;
+                min-height: 500px;
+            }
+
+            .edu-slide-overlay,
+            .edu-slide--amber .edu-slide-overlay,
+            .edu-slide--emerald .edu-slide-overlay {
+                background: linear-gradient(
+                    180deg,
+                    rgba(7, 17, 31, 0.72) 0%,
+                    rgba(7, 17, 31, 0.88) 100%
+                );
+            }
+
+            .edu-story-paragraphs {
+                grid-template-columns: 1fr;
+            }
+
+            .edu-story-media-col {
+                min-height: 280px;
+            }
+
+            .edu-story-media {
+                min-height: 280px;
+            }
+        }
+
+        @media (max-width: 575.98px) {
+            .edu-carousel .edu-slide {
+                height: auto;
+                min-height: 540px;
+                max-height: none;
+                padding: 3.5rem 0 3.25rem;
+            }
+
+            .edu-carousel .carousel-item > .container,
+            .edu-carousel .carousel-item > .container > .row {
+                height: auto !important;
+            }
+
+            .edu-caption-box {
+                padding: 0.5rem 0.25rem;
+            }
+
+            .edu-cta-group .edu-btn {
+                width: 100%;
+            }
+
+            .edu-carousel-control {
+                display: none;
+            }
+
+            /* 手機版保留左側背景圖片並給予明確高度 */
+            .edu-story-media-col {
+                min-height: 240px;
+            }
+
+            .edu-story-media {
+                min-height: 240px;
+                padding: 1.25rem;
+            }
+
+            .edu-stats-wrapper {
+                padding: 1.1rem;
+            }
+        }
+
+        /* 響應式微調 05*/
+    @media (max-width: 767.98px) {
+    .edu-spirit-card {
+        padding: 1.85rem 1.35rem 1.65rem;
+    }
+
+    .edu-spirit-icon-wrap {
+        width: 72px;
+        height: 72px;
+        font-size: 2rem;
+        border-radius: 20px;
+    }
+    /* 06響應式微調 */
+    @media (max-width: 767.98px) {
+    #s06 .edu-philo-inner {
+        padding: 2rem 0.25rem 2.75rem;
+    }
+
+    #s06 .edu-philo-btn {
+        width: 100%;
+    }
+}
+/* 07手機與小螢幕響應式調整 */
+@media (max-width: 575.98px) {
+    #s07 .edu-team-card {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 1.25rem;
+        gap: 1rem;
+    }
+
+    #s07 .edu-team-avatar {
+        width: 100%;
+        height: 210px;
+    }
+
+    #s07 .edu-team-name {
+        text-align: left;
+    }
+}
+
+}
+/* 08響應式微調 */
+@media (max-width: 767.98px) {
+    #s08 .edu-plans-inner {
+        padding: 2rem 0.25rem 2.75rem;
+    }
+
+    #s08 .edu-plans-dt {
+        padding-bottom: 0.35rem;
+        border-bottom: 0;
+    }
+
+    #s08 .edu-plans-dd {
+        padding-top: 0.2rem;
+    }
+
+    #s08 .edu-plans-actions .edu-plans-btn {
+        width: 100%;
+    }
+}
+
+
+    </style>
+</head>
+
+<body>
+    <!-- S01 社群連結 -->
+    <section id="s01" class="bg-secondary py-2">
+        <div class="container">
+            <div class="text-end">
+                <i class="fa-brands fa-facebook-f text-primary fa-2x"></i>
+                <i class="fa-brands fa-square-x-twitter fa-2x"></i>
+            </div>
+        </div>
+    </section>
+
+    <!-- S02 選單 navbar -->
+    <section id="s02" class="bg-dark">
+        <div class="container">
+            <nav class="navbar navbar-expand-lg bg-dark navbar-dark">
+                <div class="container-fluid">
+                    <a class="navbar-brand" href="#"><i class="fa-solid fa-graduation-cap fa-2x text-warning"></i></a>
+                    <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent"
+                        aria-expanded="false" aria-label="Toggle navigation">
+                        <span class="navbar-toggler-icon"></span>
+                    </button>
+                    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+                        <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                            <li class="nav-item">
+                                <a class="nav-link active" aria-current="page" href="#"><i class="fa-solid fa-house fa-2x"></i>首頁</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="#"><i class="fa-solid fa-circle-info fa-2x"></i>關於我們</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="#"><i class="fa-solid fa-book-open fa-2x"></i>課程介紹</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="#"><i class="fa-solid fa-chalkboard-user fa-2x"></i>師資介紹</a>
+                            </li>
+                        </ul>
+                        <div>
+                            <button class="btn btn-warning wow animate__heartBeat" data-wow-duration="2s" data-wow-delay="2s" data-wow-iteration="infinite" data-bs-toggle="modal" data-bs-target="#registerModal"><i class="fa-solid fa-user-plus fa-2x"></i>註冊</button>
+                            <button class="btn btn-outline-success" type="button" data-bs-toggle="modal" data-bs-target="#loginModal"><i class="fa-solid fa-right-to-bracket fa-2x"></i>登入</button>
+                        </div>
+                    </div>
+                </div>
+            </nav>
+        </div>
+    </section>
+
+    <!-- registerModal -->
+    <div class="modal fade" id="registerModal" tabindex="-1" aria-labelledby="registerModalLabel" aria-hidden="true" data-bs-backdrop="static">
+        <div class="modal-dialog modal-dialog-centered modal-xl">
+            <div class="modal-content">
+                <div class="modal-header text-bg-warning">
+                    <h1 class="modal-title fs-5" id="registerModalLabel">會員註冊</h1>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-6">
+                            <div class="mb-3">
+                                <label for="reg-username" class="form-label">帳號</label>
+                                <input type="text" class="form-control" name="username" id="reg-username">
+                            </div>
+                            <div class="mb-3">
+                                <label for="reg-password" class="form-label">密碼</label>
+                                <input type="password" class="form-control" name="password" id="reg-password">
+                            </div>
+                            <div class="mb-3">
+                                <label for="retype-password" class="form-label">確認密碼</label>
+                                <input type="password" class="form-control" name="retype-password" id="retype-password">
+                            </div>
+                            <div class="mb-3">
+                                <label for="email" class="form-label">Email</label>
+                                <input type="email" class="form-control" name="email" id="email">
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="h2">會員守則</div>
+                            <ol class="small lh-lg">
+                                <li>會員申請帳號時，應提供真實且完整資料，並妥善保存帳號與密碼。資料變更或帳號異常時，請即時更新並通知本單位，以確保學習紀錄與聯絡方式正確。</li>
+                                <li>會員不得出租、出借、轉讓帳號或與他人共用。不得破解系統、干擾服務、散布惡意程式，或利用漏洞取得未授權課程資料、會員權益及其他資訊。</li>
+                                <li>使用網站及參與課程時，應遵守法令與網路禮儀，不得張貼侵權、詐欺、騷擾、威脅、暴力或其他不當內容；也不得利用課程資料進行未經授權的營利行為。</li>
+                                <li>課程影片、教材、講義及測驗僅供會員個人學習使用。未經書面授權，不得重製、錄製、下載、公開展示、轉傳或用於商業用途；會員應尊重講師、學員及工作人員。</li>
+                                <li>本單位得因課程調整、帳務異常、違規或維護暫停或終止服務。會員資料將依隱私權政策蒐集、處理及保護。完成註冊送出即表示已閱讀並同意守則，修訂後繼續使用服務視為接受更新。</li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer d-flex">
+                    <a href="#" class="me-auto text-decoration-none" data-bs-toggle="modal" data-bs-target="#loginModal">已有帳號,登入去</a>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-primary">確認送出</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- loginModal -->
+    <div class="modal fade" id="loginModal" tabindex="-1" aria-labelledby="loginModalLabel" aria-hidden="true" data-bs-backdrop="static">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header text-bg-success">
+                    <h1 class="modal-title fs-5" id="loginModalLabel">會員登入</h1>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="login-username" class="form-label">帳號</label>
+                        <input type="text" class="form-control" name="username" id="login-username">
+                    </div>
+                    <div class="mb-3">
+                        <label for="login-password" class="form-label">密碼</label>
+                        <input type="password" class="form-control" name="password" id="login-password">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <a href="#" class="me-auto text-decoration-none" data-bs-toggle="modal" data-bs-target="#registerModal">還沒有註冊,註冊新帳號</a>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-primary">確認送出</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- s03 carousel 幻燈片效果 -->
+    <section id="s03" class="edu-hero-section">
+        <div id="carouselExampleCaptions" class="carousel slide carousel-fade edu-carousel" data-bs-ride="false">
+            <!-- 輪播指示器 -->
+            <div class="carousel-indicators edu-carousel-indicators">
+                <button type="button" data-bs-target="#carouselExampleCaptions" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Slide 1"></button>
+                <button type="button" data-bs-target="#carouselExampleCaptions" data-bs-slide-to="1" aria-label="Slide 2"></button>
+                <button type="button" data-bs-target="#carouselExampleCaptions" data-bs-slide-to="2" aria-label="Slide 3"></button>
+            </div>
+
+            <!-- 幻燈片內容 -->
+            <div class="carousel-inner">
+                <!-- 幻燈片 01：實戰技術與專題導向 -->
+                <div class="carousel-item active edu-slide edu-slide--cyan">
+                    <div class="edu-slide-bg" style="background-image: url(images/s1.avif);"></div>
+                    <div class="edu-slide-overlay"></div>
+                    <div class="container h-100 position-relative">
+                        <div class="row h-100 align-items-center">
+                            <div class="col-12 col-lg-8 col-xl-7">
+                                <div class="edu-caption-box wow animate__backInLeft" data-wow-duration="5s" data-wow-delay="0s" data-wow-iteration="1">
+                                    <span class="edu-badge">
+                                        <i class="fa-solid fa-code me-2 "></i>新班熱烈招生・實作導向
+                                    </span>
+                                    <h2 class="edu-title">
+                                        從零掌握 <span class="edu-highlight-cyan">現代數位技能</span> 開啟職涯新局
+                                    </h2>
+                                    <p class="edu-desc">
+                                        拒絕死記硬背與紙上談兵！我們採用業界同步的實戰專案教學，搭配小班制隨堂指導與系統化講義，讓零基礎學員也能循序建立完整作品集，穩健踏出轉職與升遷的第一步。
+                                    </p>
+                                    <div class="edu-cta-group">
+                                        <a href="#s04" class="edu-btn edu-btn--primary wow animate__heartBeat" data-wow-duration="2s" data-wow-delay="5s" data-wow-iteration="infinite">
+                                            <span>立即了解課程</span>
+                                            <i class="fa-solid fa-arrow-right ms-2"></i>
+                                        </a>
+                                        <button type="button" class="edu-btn edu-btn--ghost" data-bs-toggle="modal" data-bs-target="#registerModal">
+                                            <i class="fa-solid fa-user-plus me-2"></i><span>預約免費試聽</span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 幻燈片 02：跨領域成長與客製輔導 -->
+                <div class="carousel-item edu-slide edu-slide--amber">
+                    <div class="edu-slide-bg" style="background-image: url(images/s2.avif);"></div>
+                    <div class="edu-slide-overlay"></div>
+                    <div class="container h-100 position-relative">
+                        <div class="row h-100 align-items-center">
+                            <div class="col-12 col-lg-8 col-xl-7">
+                                <div class="edu-caption-box">
+                                    <span class="edu-badge edu-badge--amber">
+                                        <i class="fa-solid fa-lightbulb me-2"></i>客製化學習路徑・一對一解惑
+                                    </span>
+                                    <h2 class="edu-title">
+                                        資深講師帶路 <span class="edu-highlight-amber">突破學習瓶頸</span> 精準累積實力
+                                    </h2>
+                                    <p class="edu-desc">
+                                        每一位學員的起點與目標都不同。講師團隊將複雜觀念拆解為清晰步驟，透過課後作業批改、階段性測驗與學習進度追蹤，協助你在忙碌工作或課業之餘，依然能高效率吸收核心知識。
+                                    </p>
+                                    <div class="edu-cta-group">
+                                        <a href="#s04" class="edu-btn edu-btn--amber">
+                                            <span>探索教學特色</span>
+                                            <i class="fa-solid fa-compass ms-2"></i>
+                                        </a>
+                                        <button type="button" class="edu-btn edu-btn--ghost" data-bs-toggle="modal" data-bs-target="#loginModal">
+                                            <i class="fa-solid fa-right-to-bracket me-2 wow animate__heartBeat"></i><span>學員專區登入</span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 幻燈片 03：職涯接軌與長期陪伴 -->
+                <div class="carousel-item edu-slide edu-slide--emerald">
+                    <div class="edu-slide-bg" style="background-image: url(images/s4.avif);"></div>
+                    <div class="edu-slide-overlay"></div>
+                    <div class="container h-100 position-relative">
+                        <div class="row h-100 align-items-center">
+                            <div class="col-12 col-lg-8 col-xl-7">
+                                <div class="edu-caption-box">
+                                    <span class="edu-badge edu-badge--emerald">
+                                        <i class="fa-solid fa-award me-2"></i>職涯實戰陪跑・結訓不中斷
+                                    </span>
+                                    <h2 class="edu-title">
+                                        打造競爭優勢 <span class="edu-highlight-emerald">自信迎戰未來</span> 職場挑戰
+                                    </h2>
+                                    <p class="edu-desc">
+                                        學習不該只停留在教室裡。我們整合實務案例演練、履歷健檢與面試模擬建議，幫助學員將課堂所學轉化為可被企業看見的專業能力，陪伴你從學習者蛻變為獨當一面的實戰人才。
+                                    </p>
+                                    <div class="edu-cta-group">
+                                        <a href="#s04" class="edu-btn edu-btn--emerald">
+                                            <span>查看培訓成果</span>
+                                            <i class="fa-solid fa-chart-line ms-2"></i>
+                                        </a>
+                                        <button type="button" class="edu-btn edu-btn--ghost" data-bs-toggle="modal" data-bs-target="#registerModal">
+                                            <i class="fa-solid fa-user-plus me-2"></i><span>立即加入會員</span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 左右切換按鈕 -->
+            <button class="carousel-control-prev edu-carousel-control" type="button" data-bs-target="#carouselExampleCaptions" data-bs-slide="prev">
+                <span class="edu-control-icon" aria-hidden="true">
+                    <i class="fa-solid fa-chevron-left"></i>
+                </span>
+                <span class="visually-hidden">Previous</span>
+            </button>
+            <button class="carousel-control-next edu-carousel-control" type="button" data-bs-target="#carouselExampleCaptions" data-bs-slide="next">
+                <span class="edu-control-icon" aria-hidden="true">
+                    <i class="fa-solid fa-chevron-right"></i>
+                </span>
+                <span class="visually-hidden">Next</span>
+            </button>
+        </div>
+    </section>
+
+    <!-- s04 counterup 品牌歷程與教學成果展示區 -->
+    <section id="s04" class="edu-story-section">
+        <div class="container-fluid px-0">
+            <div class="row g-0 align-items-stretch">
+                <!-- 左側品牌形象圖片區 -->
+                <div class="col-12 col-lg-4 edu-story-media-col">
+                    <div class="edu-story-media" style="background-image: url(images/s5.avif);" role="img" aria-label="台中專業教育機構品牌形象視覺">
+                        <div class="edu-story-media-scrim"></div>
+                        <div class="edu-story-badge-float">
+                            <span class="edu-story-year">SINCE 2020</span>
+                            <p class="edu-story-quote">
+                                <i class="fa-solid fa-quote-left me-2"></i>
+                                以扎實實作奠定專業，用陪伴見證每一次成長。
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 右側品牌故事與教學成果區 -->
+                <div class="col-12 col-lg-8 edu-story-content-col">
+                    <div class="edu-story-inner">
+                        <div class="edu-story-header wow animate__backInRight" data-wow-duration="5s" data-wow-delay="0s" data-wow-iteration="1">
+                            <span class="edu-eyebrow">
+                                <i class="fa-solid fa-graduation-cap me-2"></i>BRAND JOURNEY &amp; IMPACT
+                            </span>
+                            <h2 class="edu-story-heading">
+                                西元 2020 年創立 <span class="edu-highlight-teal">台中專業教育基地</span>
+                            </h2>
+                            <p class="edu-story-subtitle">
+                                專注數位科技與實務應用人才培育，打造兼具深度、溫度與職場接軌力的學習環境。
+                            </p>
+                        </div>
+
+                        <!-- 四段不同主題的品牌介紹文案 -->
+                        <div class="edu-story-paragraphs">
+                            <div class="edu-story-item wow animate__fadeOut" data-wow-duration="5s" data-wow-delay="0s" data-wow-iteration="1">
+                                <h3 class="edu-story-item-title">
+                                    <i class="fa-solid fa-seedling me-2"></i>創立初衷與教育使命
+                                </h3>
+                                <p>
+                                    自西元 2020 年於台中創立以來，我們看見許多學習者在面對快速變化的數位工具與產業需求時，常因缺乏系統引導而感到迷惘。因此，本中心以「讓專業知識真正被學會並用得出來」為核心使命，建立清晰且循序漸進的學習藍圖。
+                                </p>
+                            </div>
+
+                            <div class="edu-story-item wow animate__fadeOut" data-wow-duration="6s" data-wow-delay="0s" data-wow-iteration="1">
+                                <h3 class="edu-story-item-title">
+                                    <i class="fa-solid fa-chalkboard-user me-2"></i>專業師資與實務導向教學
+                                </h3>
+                                <p>
+                                    課程由具備產業實戰經驗的講師團隊親自規劃與授課，將真實工作情境拆解為可操作的練習專案。課堂上不僅講解原理與規範，更重視問題排查思路與實作細節，幫助學員培養獨立解決問題的能力。
+                                </p>
+                            </div>
+
+                            <div class="edu-story-item wow animate__fadeOut" data-wow-duration="7s" data-wow-delay="0s" data-wow-iteration="1">
+                                <h3 class="edu-story-item-title">
+                                    <i class="fa-solid fa-laptop-code me-2"></i>數位科技教育與課程迭代
+                                </h3>
+                                <p>
+                                    隨著數位技術與企業工作流程持續演進，我們定期檢視並更新課程大綱，融入現代開發工具、雲端協作與實務規範。無論是初次接觸的新手，或希望升級既有技能的在職工作者，都能找到契合階段的學習模組。
+                                </p>
+                            </div>
+
+                            <div class="edu-story-item wow animate__fadeOut" data-wow-duration="8s" data-wow-delay="0s" data-wow-iteration="1">
+                                <h3 class="edu-story-item-title">
+                                    <i class="fa-solid fa-briefcase me-2"></i>就業輔導與學員長期成長
+                                </h3>
+                                <p>
+                                    我們重視每一位學員的職涯發展與長期成長，透過作品集整理建議、學習社群交流與職能諮詢，協助學員在轉職、求職或專案接案時更有底氣。多年來，學員的口碑回饋與持續精進，正是推動我們不斷向前的動力。
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- 四組教學成果數據（預留 CounterUp 結構） -->
+                        <div class="edu-stats-wrapper">
+                            <div class="edu-stats-heading">
+                                <span><i class="fa-solid fa-trophy me-2"></i>教學成果數據</span>
+                                <span class="edu-stats-note">歷屆課程與學員回饋統計</span>
+                            </div>
+
+                            <div class="row g-3 g-md-4">
+                                <!-- 成果 1：累計培訓學員 -->
+                                <div class="col-12 col-sm-6 col-xl-3">
+                                    <div class="edu-stat-card edu-stat-card--cyan">
+                                        <div class="edu-stat-icon">
+                                            <i class="fa-solid fa-users"></i>
+                                        </div>
+                                        <div class="edu-stat-label">累計培訓學員</div>
+                                        <div class="edu-stat-value-row">
+                                            <span class="edu-stat-number counter-num counter counter01" data-target="3500">3,500</span>
+                                            <span class="edu-stat-unit">位</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- 成果 2：專業課程規劃 -->
+                                <div class="col-12 col-sm-6 col-xl-3">
+                                    <div class="edu-stat-card edu-stat-card--amber">
+                                        <div class="edu-stat-icon">
+                                            <i class="fa-solid fa-layer-group"></i>
+                                        </div>
+                                        <div class="edu-stat-label">專業課程規劃</div>
+                                        <div class="edu-stat-value-row">
+                                            <span class="edu-stat-number counter-num counter counter02" data-target="80">80</span>
+                                            <span class="edu-stat-unit">門</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- 成果 3：專業師資團隊 -->
+                                <div class="col-12 col-sm-6 col-xl-3">
+                                    <div class="edu-stat-card edu-stat-card--emerald">
+                                        <div class="edu-stat-icon">
+                                            <i class="fa-solid fa-user-tie"></i>
+                                        </div>
+                                        <div class="edu-stat-label">專業師資團隊</div>
+                                        <div class="edu-stat-value-row">
+                                            <span class="edu-stat-number counter-num counter counter03" data-target="35">35</span>
+                                            <span class="edu-stat-unit">位</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- 成果 4：學員課程滿意度 -->
+                                <div class="col-12 col-sm-6 col-xl-3">
+                                    <div class="edu-stat-card edu-stat-card--coral">
+                                        <div class="edu-stat-icon">
+                                            <i class="fa-solid fa-face-smile-beam"></i>
+                                        </div>
+                                        <div class="edu-stat-label">學員課程滿意度</div>
+                                        <div class="edu-stat-value-row">
+                                            <span class="edu-stat-number counter-num counter04" data-target="98">98</span>
+                                            <span class="edu-stat-unit">%</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- s05 企業精神 -->
+    <section id="s05" class="edu-spirit-section">
+        <div class="container">
+            <!-- 區塊標題列 -->
+            <div class="edu-spirit-header text-center">
+                <span class="edu-spirit-eyebrow">
+                    <i class="fa-solid fa-compass-drafting me-2"></i>CORE SPIRIT &amp; VALUES
+                </span>
+                <h2 class="edu-spirit-title">
+                    支撐每一次教學的 <span class="edu-spirit-highlight">三大企業精神</span>
+                </h2>
+                <p class="edu-spirit-subtitle">
+                    我們相信真正的專業來自嚴謹求證、真實實作與持續迭代，陪伴學員走得更穩、更遠。
+                </p>
+            </div>
+
+            <!-- 三欄企業精神卡片 -->
+            <div class="row g-4">
+                <!-- 精神 01：實證深究 -->
+                <div class="col-12 col-md-4 wow animate__backInLeft" data-wow-duration="5s" data-wow-delay="0s" data-wow-iteration="1">
+                    <div class="edu-spirit-card edu-spirit-card--cyan">
+                        <div class="edu-spirit-icon-wrap">
+                            <i class="fa-solid fa-microscope"></i>
+                        </div>
+                        <span class="edu-spirit-tag">SPIRIT 01</span>
+                        <h3 class="edu-spirit-heading">實證深究・追本溯源</h3>
+                        <p class="edu-spirit-desc">
+                            我們堅持不流於表面套用與盲目背誦，帶領學員從底層邏輯拆解問題成因，透過反覆驗證與案例推演建立扎實觀念。面對陌生技術或複雜情境時，能冷靜分析關鍵變數並找出可靠解方，讓每一次學習都成為可累積的硬實力。
+                        </p>
+                    </div>
+                </div>
+
+                <!-- 精神 02：實務共創 -->
+                <div class="col-12 col-md-4 wow animate__flash" data-wow-duration="10s" data-wow-delay="0s" data-wow-iteration="1">
+                    <div class="edu-spirit-card edu-spirit-card--amber">
+                        <div class="edu-spirit-icon-wrap">
+                            <i class="fa-solid fa-people-group"></i>
+                        </div>
+                        <span class="edu-spirit-tag">SPIRIT 02</span>
+                        <h3 class="edu-spirit-heading">實務共創・教學相長</h3>
+                        <p class="edu-spirit-desc">
+                            優質教育從來不是單向灌輸，而是講師與學員共同投入的實戰歷程。我們將真實產業流程融入課堂演練，鼓勵跨背景交流與團隊協作，在討論與除錯中激發多元視角，讓學員提前熟悉職場溝通節奏，把知識轉化為實際產出。
+                        </p>
+                    </div>
+                </div>
+
+                <!-- 精神 03：精進永續 -->
+                <div class="col-12 col-md-4 wow animate__backInRight" data-wow-duration="10s" data-wow-delay="0s" data-wow-iteration="1">
+                    <div class="edu-spirit-card edu-spirit-card--emerald">
+                        <div class="edu-spirit-icon-wrap">
+                            <i class="fa-solid fa-rocket"></i>
+                        </div>
+                        <span class="edu-spirit-tag">SPIRIT 03</span>
+                        <h3 class="edu-spirit-heading">精進永續・陪跑成長</h3>
+                        <p class="edu-spirit-desc">
+                            科技與產業瞬息萬變，唯有保持好奇與持續更新，才能在職場中站穩腳步。我們不斷優化課程架構與輔導機制，不僅關注學員當下的吸收成效，更重視結訓後的職涯延續與自主學習能力，成為學員長期信賴的成長夥伴。
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- s06 經營理念 -->
+    <section id="s06" class="edu-philo-section position-relative">
+        <!-- 左側跨版背景圖層（桌機與平板顯示） -->
+        <div class="row g-0 edu-philo-bg-row">
+            <div class="col-md-5 position-absolute top-0 bottom-0 start-0 d-none d-md-block edu-philo-bg-col" style="background-image: url(images/s6.avif);">
+                <div class="edu-philo-bg-overlay"></div>
+                <div class="edu-philo-bg-badge">
+                    <span class="edu-philo-bg-tag">EVOLUTION &amp; INNOVATION</span>
+                    <p class="edu-philo-bg-caption">
+                        <i class="fa-solid fa-water me-2"></i>穩健扎根藍海教育，陪伴每一次躍升。
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 手機版背景圖區塊 -->
+        <div class="d-md-none edu-philo-mobile-bg" style="background-image: url(images/s6.avif);" role="img" aria-label="創進與進化經營理念視覺">
+            <div class="edu-philo-bg-overlay"></div>
+            <div class="edu-philo-bg-badge">
+                <span class="edu-philo-bg-tag">EVOLUTION &amp; INNOVATION</span>
+            </div>
+        </div>
+
+        <!-- 右側主內容區 -->
+        <div class="container position-relative">
+            <div class="row justify-content-end">
+                <div class="col-12 col-md-7 edu-philo-content-col">
+                    <div class="edu-philo-inner">
+                        <div class="edu-philo-eyebrow">
+                            <i class="fa-solid fa-gem me-2"></i>PHILOSOPHY・經營理念
+                        </div>
+                        <h2 class="edu-philo-title wow animate__zoomIn" data-wow-duration="5s" data-wow-delay="0s" data-wow-iteration="1">創進與進化</h2>
+
+                        <p class="edu-philo-lead">
+                            在瞬息萬變的知識經濟與數位浪潮中，教育機構若停留在過去的經驗模式，便難以回應學員真實的職涯需求。「創進」代表我們不畏挑戰、勇於打破傳統框架，將最新的實務工具、現代工作流程與互動式教學方法導入課堂；「進化」則意味著我們以學員的學習回饋與產業趨勢為鏡，持續調整課程節奏、優化教材深度與輔導細節。我們深信，真正的專業成長不是一次性的填鴨，而是一段由好奇心驅動、由實作驗證並隨時間不斷累積的旅程。因此，從課程設計、師資培訓到課後陪伴，我們始終保持開放與嚴謹的態度，讓每一位走進教室的學員，都能在清晰而有溫度的引導下，掌握能帶得走、用得上的核心能力，自信迎戰未來的每一次轉折與升級。
+                        </p>
+
+                        <div class="edu-philo-action wow animate__shakeY" data-wow-duration="2s"
+                        data-wow-delay="1s" data-wow-iteration="infinite">
+                            <button type="button" class="edu-philo-btn">
+                                <span>查看更多</span>
+                                <i class="fa-solid fa-arrow-right ms-2"></i>
+                            </button>
+                        </div>
+
+                        <!-- 下方雙欄重點延伸 -->
+                        <div class="row g-3 mt-4 edu-philo-subgrid">
+                            <div class="col-12 col-sm-6">
+                                <div class="edu-philo-subcard">
+                                    <h3 class="edu-philo-subtitle">
+                                        <i class="fa-solid fa-compass me-2"></i>創進思維・課程革新
+                                    </h3>
+                                    <p class="edu-philo-subtext">
+                                        緊貼產業實務脈動，將真實專案情境融入課程單元，跳脫生硬理論堆砌。透過結構化拆解與動手實作，協助學員快速建立系統思維與數位應用能力，讓學習更貼近職場實際需求。
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="col-12 col-sm-6">
+                                <div class="edu-philo-subcard">
+                                    <h3 class="edu-philo-subtitle">
+                                        <i class="fa-solid fa-seedling me-2"></i>進化歷程・學員共好
+                                    </h3>
+                                    <p class="edu-philo-subtext">
+                                        重視每一次課堂回饋與學習歷程，透過階段檢核與彈性輔導陪伴學員跨越瓶頸。我們與學員一同精進、共同成長，讓每一次階段突破都成為邁向更高目標的穩固基石。
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- s07 團隊介紹 -->
+    <section id="s07" class="edu-team-section">
+        <div class="container">
+            <!-- 區塊標題 -->
+            <div class="edu-team-header text-center wow animate__zoomIn"  data-wow-duration="5s" data-wow-delay="0s" data-wow-iteration="1">
+                <span class="edu-team-eyebrow">
+                    <i class="fa-solid fa-users-gear me-2"></i>TEACHING &amp; DESIGN TEAM
+                </span>
+                <h2 class="edu-team-title">團隊介紹</h2>
+                <p class="edu-team-subtitle">
+                    結合實戰教學經驗與產業專案設計能量，陪伴每一位學員從基礎觀念走向實務落地。
+                </p>
+            </div>
+
+            <div class="row g-4">
+                <!-- 成員 01：資深講師 -->
+                <div class="col-12 col-lg-6 wow animate__fadeInTopLeft" data-wow-duration="5s" data-wow-delay="0s" data-wow-iteration="1">
+                    <div class="edu-team-card edu-team-card--cyan">
+                        <div class="edu-team-avatar-wrap">
+                            <div class="edu-team-avatar" style="background-image: url(images/p1.avif);" role="img" aria-label="林怡萱 資深講師"></div>
+                        </div>
+                        <div class="edu-team-info">
+                            <span class="edu-team-role">SENIOR INSTRUCTOR</span>
+                            <h3 class="edu-team-name">林怡萱 講師</h3>
+                            <ul class="edu-team-list">
+                                <li>具備多年系統整合與實務教學經驗，擅長將複雜架構化繁為簡。</li>
+                                <li>引導學員從需求分析、邏輯拆解到除錯實作，建立穩固技術底子。</li>
+                                <li>針對初學者常見盲點設計階段練習，協助快速銜接實戰專案。</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 成員 02：專案設計師 -->
+                <div class="col-12 col-lg-6 wow animate__fadeInTopRight" data-wow-duration="5s" data-wow-delay="0s" data-wow-iteration="1">
+                    <div class="edu-team-card edu-team-card--amber">
+                        <div class="edu-team-avatar-wrap">
+                            <div class="edu-team-avatar" style="background-image: url(images/p2.avif);" role="img" aria-label="陳建銘 專案設計師"></div>
+                        </div>
+                        <div class="edu-team-info">
+                            <span class="edu-team-role">PROJECT DESIGNER</span>
+                            <h3 class="edu-team-name">陳建銘 專案設計師</h3>
+                            <ul class="edu-team-list">
+                                <li>專注介面視覺規劃與使用者體驗設計，重視資訊層級與操作直覺。</li>
+                                <li>協助學員打造具備商業質感的作品集，強化簡報與設計說服力。</li>
+                                <li>帶領跨角色專題協作，培養兼顧美感與可行性的設計思維。</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 成員 03：專案設計師 -->
+                <div class="col-12 col-lg-6 wow animate__fadeInBottomLeft" data-wow-duration="5s" data-wow-delay="0s" data-wow-iteration="1">
+                    <div class="edu-team-card edu-team-card--emerald">
+                        <div class="edu-team-avatar-wrap">
+                            <div class="edu-team-avatar" style="background-image: url(images/p3.avif);" role="img" aria-label="張柏宇 專案設計師"></div>
+                        </div>
+                        <div class="edu-team-info">
+                            <span class="edu-team-role">PROJECT DESIGNER</span>
+                            <h3 class="edu-team-name">張柏宇 專案設計師</h3>
+                            <ul class="edu-team-list">
+                                <li>熟悉前端互動呈現與響應式版面規劃，確保多裝置瀏覽一致體驗。</li>
+                                <li>將真實企業專案規格轉化為教學案例，提升學員實作熟悉度。</li>
+                                <li>提供一對一作品檢視與優化建議，協助學員精準補足實務短板。</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 成員 04：專案設計師 -->
+                <div class="col-12 col-lg-6 wow animate__fadeInBottomRight" data-wow-duration="5s" data-wow-delay="0s" data-wow-iteration="1">
+                    <div class="edu-team-card edu-team-card--teal">
+                        <div class="edu-team-avatar-wrap">
+                            <div class="edu-team-avatar" style="background-image: url(images/p4.avif);" role="img" aria-label="黃詩涵 專案設計師"></div>
+                        </div>
+                        <div class="edu-team-info">
+                            <span class="edu-team-role">PROJECT DESIGNER</span>
+                            <h3 class="edu-team-name">黃詩涵 專案設計師</h3>
+                            <ul class="edu-team-list">
+                                <li>擅長品牌視覺系統與教材排版設計，讓學習講義更具條理與易讀性。</li>
+                                <li>輔導學員梳理學習歷程與職涯亮點，打造更具辨識度的個人品牌。</li>
+                                <li>關注最新設計趨勢與工具演進，持續更新課堂實務示範內容。</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- s08 課程方案介紹 -->
+    <section id="s08" class="edu-plans-section position-relative">
+        <!-- 右側跨版背景圖層（桌機與平板顯示） -->
+        <div class="col-md-5 position-absolute top-0 bottom-0 end-0 d-none d-md-block edu-plans-bg-col" style="background-image: url(images/k1.avif);">
+            <div class="edu-plans-bg-overlay"></div>
+            <div class="edu-plans-bg-card">
+                <span class="edu-plans-bg-tag">PRACTICAL CURRICULUM</span>
+                <p class="edu-plans-bg-quote">
+                    <i class="fa-solid fa-laptop-code me-2"></i>
+                    從核心觀念到專題實作，打造可帶走的實戰能力。
+                </p>
+            </div>
+        </div>
+
+        <!-- 手機版背景圖區塊 -->
+        <div class="d-md-none edu-plans-mobile-bg" style="background-image: url(images/k1.avif);" role="img" aria-label="課程方案介紹視覺">
+            <div class="edu-plans-bg-overlay"></div>
+            <div class="edu-plans-bg-card">
+                <span class="edu-plans-bg-tag">PRACTICAL CURRICULUM</span>
+            </div>
+        </div>
+
+        <!-- 左側課程方案說明區 -->
+        <div class="container position-relative">
+            <div class="row">
+                <div class="col-12 col-md-7 edu-plans-content-col">
+                    <div class="edu-plans-inner">
+                        <div class="edu-plans-eyebrow">
+                            <i class="fa-solid fa-book-open-reader me-2"></i>COURSE PLANS &amp; STRUCTURE
+                        </div>
+                        <h2 class="edu-plans-title">課程方案介紹</h2>
+                        <p class="edu-plans-lead">
+                            針對不同學習起點與職涯目標規劃多元課程方案，兼顧系統化知識建構、實作演練與課後輔導支援。
+                        </p>
+
+                        <dl class="row edu-plans-dl wow animate__zoomIn" data-wow-duration="5s" data-wow-delay="0s" data-wow-iteration="1">
+                            <dt class="col-sm-4 col-lg-3 edu-plans-dt">
+                                <i class="fa-solid fa-layer-group me-2"></i>基礎入門班
+                            </dt>
+                            <dd class="col-sm-8 col-lg-9 edu-plans-dd">
+                                專為零基礎或跨領域新手設計，從核心觀念、操作環境建置到基礎實務練習循序引導，協助學員穩固入門底子。
+                            </dd>
+
+                            <dt class="col-sm-4 col-lg-3 edu-plans-dt">
+                                <i class="fa-solid fa-code-branch me-2"></i>實戰專題班
+                            </dt>
+                            <dd class="col-sm-8 col-lg-9 edu-plans-dd">
+                                <p>聚焦真實工作情境與完整專題開發，帶領學員拆解需求、規劃流程並完成可展示的作品成果。</p>
+                                <p>課程中安排階段檢核與講師實作回饋，提升面對複雜問題的排查與解決能力。</p>
+                            </dd>
+
+                            <dt class="col-sm-4 col-lg-3 edu-plans-dt">
+                                <i class="fa-solid fa-clock me-2"></i>上課時段彈性
+                            </dt>
+                            <dd class="col-sm-8 col-lg-9 edu-plans-dd">
+                                提供平日晚間與假日班別選擇，兼顧上班族與在校生時間安排，缺課亦可透過講義與補課機制銜接進度。
+                            </dd>
+
+                            <dt class="col-sm-4 col-lg-3 edu-plans-dt text-truncate" title="學員專屬輔導與資源">
+                                <i class="fa-solid fa-headset me-2"></i>學員專屬輔導與資源
+                            </dt>
+                            <dd class="col-sm-8 col-lg-9 edu-plans-dd">
+                                包含課後作業批改、學習問答支援、完整講義與階段測驗，並提供履歷與作品集整理建議。
+                            </dd>
+
+                            <dt class="col-sm-4 col-lg-3 edu-plans-dt">
+                                <i class="fa-solid fa-route me-2"></i>進階學習路徑
+                            </dt>
+                            <dd class="col-sm-8 col-lg-9 edu-plans-dd">
+                                <dl class="row edu-plans-nested-dl">
+                                    <dt class="col-sm-5 edu-plans-nested-dt">職能深化與專精模組</dt>
+                                    <dd class="col-sm-7 edu-plans-nested-dd">
+                                        完成基礎與實戰階段後，可依職涯方向延伸進階模組，持續強化實務廣度與專業深度。
+                                    </dd>
+                                </dl>
+                            </dd>
+                        </dl>
+
+                        <div class="edu-plans-actions">
+                            <button type="button" class="edu-plans-btn edu-plans-btn--primary wow animate__flash" data-wow-duration="2s"
+                            data-wow-delay="2s" data-wow-iteration="infinite" data-bs-toggle="modal" data-bs-target="#registerModal">
+                                <i class="fa-solid fa-user-plus me-2"></i><span>立即報名試聽</span>
+                            </button>
+                            <a href="#s07" class="edu-plans-btn edu-plans-btn--outline">
+                                <span>認識授課團隊</span>
+                                <i class="fa-solid fa-arrow-right ms-2"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- s09 地圖和資料收集相關 -->
+   <section id="s09">
+        <div class="container py-4">
+            <div class="row">
+                <div class="col-md-6">
+                    <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3640.034200848298!2d120.610123!3d24.170533300000002!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x34693e048d342aa9%3A0x2b6f18a6783fa3b!2z5Yue5YuV6YOo5Yue5YuV5Yqb55m85bGV572y5Lit5b2w5oqV5YiG572y77yI6Ie65Lit6IG36KiT5bGA77yJ!5e0!3m2!1szh-TW!2stw!4v1796024022698!5m2!1szh-TW!2stw" width="100%" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+                </div>
+                <div class="col-md-6">
+                    <div class="h4 fw-900 text-center my-3">課程諮詢</div>
+                    <div class="mb-3">
+                        <label for="s09-username" class="form-label">姓名</label>
+                        <input type="text" id="s09-username" class="form-control">
+                    </div>
+                     <div class="mb-3">
+                        <label for="s09-num" class="form-label">人數</label>
+                        <input type="number" min="50" id="s09-num" class="form-control">
+                    </div>
+                    <div class="mb-3">
+                        <select name="" id="" class="form-select form-select-lg">
+                              <option value="" class="text-center" selected disabled>---請選擇課程---</option>
+                              <option value="跨平台">跨平台</option>
+                              <option value="APP開發">APP開發</option>
+                              <option value="Python程式設計">Python程式設計</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <select name="" id="s09-select-city" class="form-select form-select-lg">
+                              <option value="" class="text-center" selected disabled>---請選擇上課縣市---</option>
+                              <option value="台中市">台中市</option>
+                              <option value="台北市">台北市</option>
+                              <option value="桃園市">桃園市</option>
+                        </select>
+                    </div>
+                    <div class="text-end mt-5">
+                        <button class="btn btn-secondary">取消</button>
+                        <button class="btn btn-primary">確認</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+   </section>
+
+
+<!-- ========================================= -->
+<!-- S10 人才招募區塊 -->
+<!-- ========================================= -->
+
+<section id="s10" class="s10-section ">
+    <!-- 區塊標題 -->
+    <div class="container-fluid wow animate__zoomIn" data-wow-duration="5s"
+                data-wow-delay="0s" data-wow-iteration="1">
+        <div class="s10-heading text-center py-5">
+            <small class="s10-subtitle">
+                <i class="fa-solid fa-users"></i>
+                JOIN OUR TEAM
+            </small>
+            <h2 class="fw-bold mt-2">
+                加入我們，共創教育新未來
+            </h2>
+            <p class="text-secondary">
+                發揮你的專業與熱情，與我們一起培育更多優秀人才
+            </p>
+        </div>
+    </div>
+
+
+    <!-- ================================= -->
+    <!-- 職缺卡片 -->
+    <!-- ================================= -->
+
+    <div class="row g-0">
+        <!-- ================================= -->
+        <!-- 職缺一：課程規劃經理 -->
+        <!-- ================================= -->
+        <div class="col-md-6 s10-card s10-card-01"
+            style="background-image: url(images/s2.avif);">
+            <div class="s10-overlay s10-overlay-01">
+                <div class="s10-content">
+
+                    <!-- 招募標籤 -->
+                    <span class="badge s10-badge-01 mb-3">
+                        <i class="fa-solid fa-star"></i>
+                        HOT 職缺招募中
+                    </span>
+                    <!-- 職稱 -->
+                    <h3 class="s10-title">
+                        課程規劃經理
+                    </h3>
+                    <p class="s10-en-title">
+                        COURSE PLANNING MANAGER
+                    </p>
+                    <p class="s10-intro">
+                        用專業打造優質教育，讓每一堂課都成為學生進步的起點。
+                    </p>
+                    <hr class="s10-divider">
+
+                    <!-- 工作內容 -->
+                    <div class="s10-info">
+                        <h5>
+                            <i class="fa-solid fa-briefcase"></i>
+                            工作內容
+                        </h5>
+                        <ul>
+                            <li>規劃及設計各類教育課程與教學方案。</li>
+                            <li>分析學生學習需求，制定課程發展方向。</li>
+                            <li>協調講師、教師及教學團隊工作。</li>
+                            <li>追蹤課程品質與學生學習成效。</li>
+                            <li>規劃教材內容及教學活動。</li>
+                        </ul>
+                    </div>
+
+                    <!-- 應徵條件 -->
+                    <div class="s10-info">
+                        <h5>
+                            <i class="fa-solid fa-user-graduate"></i>
+                            應徵條件
+                        </h5>
+                        <ul>
+                            <li>大學以上學歷，教育、管理相關科系尤佳。</li>
+                            <li>具備教育課程規劃或教學管理經驗。</li>
+                            <li>熟悉課程設計及專案執行流程。</li>
+                            <li>具備良好溝通、協調與團隊合作能力。</li>
+                        </ul>
+                    </div>
+
+                    <!-- 薪資福利 -->
+                    <div class="s10-salary">
+                        <div>
+                            <i class="fa-solid fa-money-bill-wave"></i>
+                            薪資待遇
+                        </div>
+                        <strong>月薪 45,000～65,000 元</strong>
+                    </div>
+
+                    <!-- 其他資訊 -->
+                    <div class="s10-extra">
+                        <span>
+                            <i class="fa-solid fa-location-dot"></i>
+                            工作地點：台中市
+                        </span>
+                        <span>
+                            <i class="fa-solid fa-clock"></i>
+                            上班時間：週一至週五
+                        </span>
+                    </div>
+
+                    <!-- CTA -->
+                    <a href="mailto:hr@example.com?subject=應徵課程規劃經理"
+                        class="s10-btn s10-btn-01 wow animate__pulse" data-wow-duration="2s"
+                        data-wow-delay="2s" data-wow-iteration="infinite">
+                        立即應徵
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================================= -->
+        <!-- 職缺二：業務經理 -->
+        <!-- ================================= -->
+        <div class="col-md-6 s10-card s10-card-02"
+            style="background-image: url(images/s5.avif);">
+            <div class="s10-overlay s10-overlay-02">
+                <div class="s10-content">
+                    <!-- 招募標籤 -->
+                    <span class="badge s10-badge-02 mb-3">
+                        <i class="fa-solid fa-fire"></i>
+                        熱烈招募中
+                    </span>
+
+                    <!-- 職稱 -->
+                    <h3 class="s10-title">
+                        業務經理
+                    </h3>
+                    <p class="s10-en-title">
+                        BUSINESS DEVELOPMENT MANAGER
+                    </p>
+                    <p class="s10-intro">
+                        用熱情連結教育與家庭，讓更多學生找到適合自己的學習方向。
+                    </p>
+                    <hr class="s10-divider">
+
+                    <!-- 工作內容 -->
+                    <div class="s10-info">
+                        <h5>
+                            <i class="fa-solid fa-briefcase"></i>
+                            工作內容
+                        </h5>
+                        <ul>
+                            <li>規劃並執行補習班招生及業務推廣活動。</li>
+                            <li>開發潛在客戶，維護學生及家長關係。</li>
+                            <li>提供課程諮詢及學習方案介紹。</li>
+                            <li>分析招生數據，制定業務拓展策略。</li>
+                            <li>協助舉辦招生說明會及校園推廣活動。</li>
+                        </ul>
+                    </div>
+
+                    <!-- 應徵條件 -->
+                    <div class="s10-info">
+                        <h5>
+                            <i class="fa-solid fa-user-tie"></i>
+                            應徵條件
+                        </h5>
+                        <ul>
+                            <li>大學以上學歷，行銷、管理相關科系尤佳。</li>
+                            <li>具備業務開發、招生或客戶服務經驗。</li>
+                            <li>具有良好的溝通表達及簡報能力。</li>
+                            <li>積極主動，具備目標管理及團隊合作能力。</li>
+                        </ul>
+                    </div>
+
+                    <!-- 薪資福利 -->
+                    <div class="s10-salary">
+                        <div>
+                            <i class="fa-solid fa-money-bill-wave"></i>
+                            薪資待遇
+                        </div>
+                        <strong>月薪 40,000～60,000 元</strong>
+                    </div>
+
+                    <!-- 其他資訊 -->
+                    <div class="s10-extra">
+                        <span>
+                            <i class="fa-solid fa-location-dot"></i>
+                            工作地點：台中市
+                        </span>
+                        <span>
+                            <i class="fa-solid fa-clock"></i>
+                            上班時間：週一至週五
+                        </span>
+                    </div>
+                    <!-- CTA -->
+                    <a href="mailto:hr@example.com?subject=應徵業務經理"
+                        class="s10-btn s10-btn-02 wow animate__pulse" data-wow-duration="0.5s"
+                        data-wow-delay="0s" data-wow-iteration="infinite">
+                        立即應徵
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+    <!-- s11 友站連結 -->
+    <section id="s11">
+        <div class="container">
+            <ul class="nav">
+                <li class="nav-item">
+                    <a class="nav-link disabled fw-900" >PowerBY 跨平台 2026.12</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link active" aria-current="page" href="#">差勤系統</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#">物料系統</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link disabled fw-900">台中市工業區一路100號</a>
+                </li>
+            </ul>
+
+        </div>
+    </section>
+
+
+
+    <script src="js/bootstrap.bundle.min.js"></script>
+    <script src="https://unpkg.com/counterup2@2.0.2/dist/index.js">	</script>
+    <script src="js/jquery-4.0.0.js"></script>
+    <script src="js/sweetalert2@11.js"></script>
+    <script src="js/wow.min.js"></script>
+
+
+    <script>
+        $(function () {
+
+            //wow
+            new WOW().init();
+
+            //counterup 2
+            const counterUp = window.counterUp.default
+
+        const callback = entries => {
+	        entries.forEach( entry => {
+		        const el = entry.target
+		        if ( entry.isIntersecting && ! el.classList.contains( 'is-visible' ) ) {
+			       counterUp( el, {
+				      duration: 5000,
+				       delay: 16,
+			        } )
+			        el.classList.add( 'is-visible' )
+		}
+	} )
+}
+
+        const IO = new IntersectionObserver( callback, { threshold: 1 } )
+
+        const el01 = document.querySelector( '.counter01' )
+        IO.observe( el01 )
+
+        const el02 = document.querySelector( '.counter02' )
+        IO.observe( el02 )
+
+        const el03 = document.querySelector( '.counter03' )
+        IO.observe( el03 )
+
+        const el04 = document.querySelector( '.counter04' )
+        IO.observe( el04 )
+
+        //s09-縣市選單
+        $.ajax({
+            type: "GET",
+            url: "js/CityCountyData.json",
+            dataType: "json",
+            success: function (data) {
+                console.log(data);
+                $("#s09-select-city").empty();
+                $("#s09-select-city").append(`<option value="" class="text-center" selected disabled>---請選擇上課縣市---</option>`);
+                data.forEach(function (item) {
+                    let strHTML = `<option value="${item.CityName}">${item.CityName}</option>`;
+                    $("#s09-select-city").append(strHTML);
+                })
+            },
+            error: function () {
+                Swal.fire({
+                    title: "連線錯誤)",
+                    text: "取得縣市資料錯誤",
+                    icon: "error"
+                });
+            }
+        });
+
+        })
+        
+    </script>
+</body>
+</html>
